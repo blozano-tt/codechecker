@@ -242,7 +242,7 @@ def list_fixits(inputs, checker_names, file_paths, interactive, reports):
         for fixit_file in os.listdir(fixit_dir):
             fixit_file = os.path.join(fixit_dir, fixit_file)
             with open(fixit_file, encoding='utf-8', errors='ignore') as f:
-                content = yaml.load(f, Loader=yaml.BaseLoader)
+                content = yaml.safe_load(f)
                 fixit_mtime = get_last_mod_time(fixit_file)
 
                 existing, not_existing, modified = clang_tidy_fixit_filter(
@@ -312,7 +312,7 @@ def apply_fixits(inputs, checker_names, file_paths, interactive, reports):
             for fixit_file in os.listdir(fixit_dir):
                 with open(os.path.join(fixit_dir, fixit_file),
                           encoding='utf-8', errors='ignore') as f:
-                    content = yaml.load(f, Loader=yaml.BaseLoader)
+                    content = yaml.safe_load(f)
                     fixit_mtime = get_last_mod_time(
                         os.path.join(fixit_dir, fixit_file))
 
@@ -328,7 +328,7 @@ def apply_fixits(inputs, checker_names, file_paths, interactive, reports):
                 if len(content['Diagnostics']) != 0:
                     with open(fixit_file, 'w',
                               encoding='utf-8', errors='ignore') as out:
-                        yaml.dump(content, out)
+                        yaml.safe_dump(content, out, sort_keys=False)
 
                 if not ignore_flag:
                     apply_process(out_dir)
